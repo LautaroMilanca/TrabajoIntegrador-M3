@@ -1,0 +1,2 @@
+export S3_BUCKET=Modulo3_LautaroMilanca
+bash spark/submit.sh

@@ -1,0 +1,2 @@
+s3://Modulo3_LautaroMilanca/raw/airbyte/api_public/weatherapi/weather_history/year=2025/month=08/day=24/part-0000.snappy.parquet
+s3://Modulo3_LautaroMilanca/raw/airbyte/api_public/weatherapi/weather_history/year=2025/month=08/day=25/part-0000.snappy.parquet

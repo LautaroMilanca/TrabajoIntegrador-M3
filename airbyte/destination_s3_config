@@ -1,0 +1,17 @@
+{
+    "name": "s3_raw_parquet",
+    "destination": {
+        "type": "S3",
+        "bucket_name": "Modulo3_LautaroMilanca",
+        "path_prefix": "raw/airbyte/",
+        "s3_endpoint": null,
+        "s3_path_format": "{namespace}/{stream}/{year}/{month}/{day}/",
+        "format": {
+            "type": "Parquet",
+            "compression_codec": "SNAPPY"
+        },
+        "encryption": {
+            "type": "sse_s3"
+        }
+    }
+}

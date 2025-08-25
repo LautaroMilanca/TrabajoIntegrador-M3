@@ -1,0 +1,45 @@
+{
+    "name": "weatherapi_to_s3",
+    "source": {
+        "type": "HTTP",
+        "spec": {
+            "base_url": "https://api.weatherapi.com/v1",
+            "auth": {
+                "type": "no_auth"
+            },
+            "streams": [
+                {
+                    "name": "weather_history",
+                    "path": "/history.json",
+                    "request_options": {
+                        "request_parameters": {
+                            "key": "AZIfIDiVAMH85XnN9yR5XlD0gVWAoVew",
+                            "q": "New York",
+                            "dt": "2025-08-24"
+                        }
+                    },
+                    "pagination": {
+                        "type": "none"
+                    },
+                    "record_selector": {
+                        "extract_path": []
+                    },
+                    "primary_key": [],
+                    "retriever": {
+                        "method": "GET"
+                    }
+                }
+            ]
+        }
+    },
+    "destination": {
+        "type": "S3",
+        "path_prefix": "raw/airbyte/api_public/weatherapi/",
+        "format": {
+            "type": "parquet",
+            "compression_codec": "SNAPPY"
+        },
+        "path_pattern": "{namespace}/{stream}/{year}/{month}/{day}/"
+    },
+    "schedule_type": "manual"
+}

@@ -1,0 +1,53 @@
+version: "3"
+x-airflow-common:
+  &airflow-common
+  image: apache/airflow:2.9.3
+  environment:
+    &airflow-env
+    AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "true"
+    AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "30"
+    AIRFLOW_UID: "${AIRFLOW_UID:-50000}"
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./logs:/opt/airflow/logs
+    - ./plugins:/opt/airflow/plugins
+    - ../m3_avance3/spark:/opt/airflow/spark
+  user: "${AIRFLOW_UID:-50000}"
+
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes: [ "postgres-db-volume:/var/lib/postgresql/data" ]
+
+  redis:
+    image: redis:6
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports: [ "8080:8080" ]
+    depends_on: [ postgres, redis ]
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    depends_on: [ airflow-webserver ]
+
+  airflow-worker:
+    <<: *airflow-common
+    command: celery worker
+    depends_on: [ airflow-scheduler, redis, postgres ]
+
+  airflow-init:
+    <<: *airflow-common
+    command: bash -c "airflow db init && airflow users create       --username admin --firstname Admin --lastname User       --role Admin --email admin@example.com --password admin"
+    depends_on: [ postgres ]
+
+volumes:
+  postgres-db-volume:
